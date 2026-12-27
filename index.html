@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101b2a">
+<title>Cricket Score Tracker</title>
+<style>
+:root{--bg:#0b1420;--panel:#142235;--panel2:#1b2d43;--line:#2a3d55;--text:#f4f7fb;--muted:#9eb0c5;--gold:#f1bd59;--green:#5bd49a;--red:#fa7777}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer;border:0;color:inherit}.app{width:min(100%,620px);margin:auto;padding:16px 14px 34px}
+.top{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 16px}.brand{font-size:18px;font-weight:850;letter-spacing:.12em}.brand span{color:var(--gold)}.pill{font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--green);background:#17392f;padding:7px 10px;border-radius:30px}
+.score-card{background:linear-gradient(145deg,#1b3048,#142337);border:1px solid #29415d;border-radius:22px;padding:20px;margin-bottom:14px;box-shadow:0 12px 30px #0002}
+.card-label{font-size:11px;letter-spacing:.12em;color:var(--muted);font-weight:800}.score-line{display:flex;align-items:end;justify-content:space-between;margin:7px 0 4px}.score{font-size:clamp(48px,13vw,68px);line-height:1;font-weight:850;letter-spacing:-.06em}.overs{font-size:26px;font-weight:750}.sub{font-size:13px;color:var(--muted);margin-top:9px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:19px;padding-top:15px;border-top:1px solid #344960}.stat small{display:block;color:var(--muted);font-size:10px;font-weight:750;letter-spacing:.1em;margin-bottom:4px}.stat strong{font-size:17px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:13px}.section-head{display:flex;justify-content:space-between;align-items:center;margin:0 1px 12px}.section-head h2{font-size:12px;letter-spacing:.12em;margin:0;color:#c6d2df}.hint{font-size:11px;color:var(--muted)}
+.run-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.run-btn{height:68px;border-radius:14px;background:var(--panel2);font-size:26px;font-weight:800;border:1px solid #2b4058;transition:transform .08s,background .12s}.run-btn:active,.action:active{transform:scale(.97)}.run-btn.boundary{background:#f1bd59;color:#172334;border-color:#f1bd59}.run-btn.zero{color:#b8c8d8}
+.action-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.action{min-height:49px;border-radius:12px;background:#21344a;border:1px solid #334b66;font-weight:750;font-size:12px}.action.wicket{background:#492b36;border-color:#71404c;color:#ffb2b2}.action.extra{color:#f8d48d}
+.toolbar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.tool{height:46px;border-radius:12px;background:#263b53;font-size:13px;font-weight:800}.tool.primary{background:var(--gold);color:#172334}.tool:disabled{opacity:.35;cursor:not-allowed}
+.ball-row{display:flex;gap:7px;overflow:auto;padding:2px 0 5px}.ball{flex:0 0 34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#263b53;font-size:12px;font-weight:800}.ball.w{background:#713642;color:#ffd4d4}.ball.bound{background:#6b552d;color:#ffe0a0}.ball.extra{background:#284a55;color:#b9efff}
+.target-box{display:none}.target-box.show{display:block}.target-row{display:flex;gap:8px}.target-row input{min-width:0;width:50%;background:#0d1928;color:white;border:1px solid var(--line);border-radius:10px;padding:11px}.small-btn{background:#314861;padding:10px 13px;border-radius:10px;font-weight:750;font-size:12px}
+details summary{cursor:pointer;color:#d4deea;font-weight:750;font-size:13px;list-style:none;display:flex;justify-content:space-between}details summary:after{content:"＋";color:var(--gold)}details[open] summary:after{content:"−"}.detail-body{padding-top:13px}.field{display:grid;gap:6px;margin:10px 0}.field label{font-size:11px;color:var(--muted);font-weight:750}.field input{background:#0d1928;border:1px solid var(--line);border-radius:10px;padding:11px;color:white;width:100%}
+.footer{text-align:center;color:#71849b;font-size:11px;padding:7px}
+.toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#f1bd59;color:#142235;font-weight:800;font-size:13px;padding:11px 16px;border-radius:30px;transition:.2s;white-space:nowrap;box-shadow:0 8px 24px #0005}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(min-width:540px){.app{padding-top:24px}.run-btn{height:76px}.panel{padding:18px}}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="top"><div class="brand">CRICKET<span>.</span></div><div class="pill">● LIVE SCORING</div></header>
+  <section class="score-card">
+    <div class="card-label" id="inningsLabel">INNINGS 1 · SCOREBOARD</div>
+    <div class="score-line"><div class="score" id="score">0/0</div><div class="overs"><span id="overs">0.0</span> <span style="font-size:12px;color:var(--muted)">OV</span></div></div>
+    <div class="sub" id="runRate">Run rate 0.00</div>
+    <div class="stats">
+      <div class="stat"><small>EXTRAS</small><strong id="extras">0</strong></div>
+      <div class="stat"><small>DOT BALLS</small><strong id="dots">0</strong></div>
+      <div class="stat"><small>LAST BALL</small><strong id="lastBall">—</strong></div>
+    </div>
+    <div class="stats" id="chaseStats" style="display:none">
+      <div class="stat"><small>TARGET</small><strong id="target">—</strong></div>
+      <div class="stat"><small>NEED</small><strong id="need">—</strong></div>
+      <div class="stat"><small>BALLS LEFT</small><strong id="ballsLeft">—</strong></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="section-head"><h2>ADD RUNS</h2><span class="hint">Tap the score</span></div>
+    <div class="run-grid">
+      <button class="run-btn zero" data-runs="0">0</button>
+      <button class="run-btn" data-runs="1">1</button>
+      <button class="run-btn" data-runs="2">2</button>
+      <button class="run-btn" data-runs="3">3</button>
+      <button class="run-btn boundary" data-runs="4">4</button>
+      <button class="run-btn boundary" data-runs="6">6</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="section-head"><h2>EXTRAS & WICKETS</h2><span class="hint">More scoring actions</span></div>
+    <div class="action-grid">
+      <button class="action extra" id="wideBtn">WIDE +1</button>
+      <button class="action extra" id="noBallBtn">NO BALL +1</button>
+      <button class="action wicket" id="wicketBtn">WICKET</button>
+      <button class="action extra" id="byeBtn">BYE</button>
+      <button class="action extra" id="legByeBtn">LEG BYE</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="section-head"><h2>RECENT BALLS</h2><span class="hint" id="ballCount">0 recorded</span></div>
+    <div class="ball-row" id="ballHistory"><span class="hint">Your deliveries will appear here.</span></div>
+  </section>
+
+  <section class="panel">
+    <div class="section-head"><h2>CONTROLS</h2><span class="hint">Mistakes happen</span></div>
+    <div class="toolbar">
+      <button class="tool primary" id="undoBtn" disabled>↶ UNDO</button>
+      <button class="tool" id="redoBtn" disabled>↷ REDO</button>
+      <button class="tool" id="resetBtn">RESET</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <details>
+      <summary>Match settings & target</summary>
+      <div class="detail-body">
+        <div class="field"><label for="teamName">Batting team (optional)</label><input id="teamName" placeholder="e.g. Chennai Strikers"></div>
+        <div class="field"><label for="oversLimit">Overs per innings</label><input id="oversLimit" type="number" min="1" max="100" value="20"></div>
+        <div class="field"><label for="targetInput">Target (leave blank for first innings)</label><input id="targetInput" type="number" min="1" placeholder="e.g. 156"></div>
+        <button class="small-btn" id="saveSettings">Save settings</button>
+      </div>
+    </details>
+  </section>
+  <div class="footer">A simple scorer for the game in your backyard or on the field.</div>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+(() => {
+  const fresh = () => ({runs:0,wickets:0,legal:0,extras:0,dots:0,events:[],target:null,oversLimit:20,team:""});
+  let state=fresh(), undoStack=[], redoStack=[];
+  const $=id=>document.getElementById(id);
+  const clone=x=>JSON.parse(JSON.stringify(x));
+  function snapshot(){undoStack.push(clone(state));if(undoStack.length>200)undoStack.shift();redoStack=[];}
+  function legalBall(){return Math.floor(state.legal/6)+"."+(state.legal%6);}
+  function ballText(e){return e.label;}
+  function addEvent(e){snapshot();state.events.push(e);state.runs+=e.total;state.extras+=e.extra||0;if(e.legal){state.legal++;if(e.total===0)state.dots++;}if(e.wicket)state.wickets++;render();}
+  function score(r){addEvent({label:String(r),total:r,extra:0,legal:true});}
+  function extra(label,total,extra,legal){addEvent({label,total,extra,legal});}
+  function wicket(){addEvent({label:"W",total:0,extra:0,legal:true,wicket:true});}
+  function render(){
+    $("score").textContent=state.runs+"/"+state.wickets;$("overs").textContent=legalBall();
+    const ov=state.legal/6;$("runRate").textContent="Run rate "+(ov?((state.runs/ov).toFixed(2)):"0.00");
+    $("extras").textContent=state.extras;$("dots").textContent=state.dots;
+    $("lastBall").textContent=state.events.length?state.events[state.events.length-1].label:"—";
+    $("inningsLabel").textContent=(state.target?"CHASE":"INNINGS 1")+" · "+(state.team||"SCOREBOARD");
+    $("chaseStats").style.display=state.target?"grid":"none";
+    if(state.target){const need=Math.max(0,state.target-state.runs);const balls=Math.max(0,state.oversLimit*6-state.legal);$("target").textContent=state.target;$("need").textContent=need;$("ballsLeft").textContent=balls;}
+    $("ballCount").textContent=state.events.length+" recorded";
+    $("ballHistory").innerHTML="";
+    if(!state.events.length){$("ballHistory").innerHTML='<span class="hint">Your deliveries will appear here.</span>';}
+    else state.events.slice(-18).forEach(e=>{const b=document.createElement("span");b.className="ball"+(e.wicket?" w":(e.label==="4"||e.label==="6"?" bound":(!e.legal?" extra":"")));b.textContent=e.label;$("ballHistory").appendChild(b);});
+    $("undoBtn").disabled=!undoStack.length;$("redoBtn").disabled=!redoStack.length;
+  }
+  function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove("show"),1500);}
+  document.querySelectorAll("[data-runs]").forEach(b=>b.addEventListener("click",()=>score(Number(b.dataset.runs))));
+  $("wideBtn").onclick=()=>extra("Wd",1,1,false);
+  $("noBallBtn").onclick=()=>extra("Nb",1,1,false);
+  $("byeBtn").onclick=()=>{const n=Number(prompt("How many byes?","1"));if(Number.isInteger(n)&&n>0)extra("B"+n,n,n,true);};
+  $("legByeBtn").onclick=()=>{const n=Number(prompt("How many leg byes?","1"));if(Number.isInteger(n)&&n>0)extra("Lb"+n,n,n,true);};
+  $("wicketBtn").onclick=wicket;
+  $("undoBtn").onclick=()=>{if(!undoStack.length)return;redoStack.push(clone(state));state=undoStack.pop();render();toast("Last action undone");};
+  $("redoBtn").onclick=()=>{if(!redoStack.length)return;undoStack.push(clone(state));state=redoStack.pop();render();toast("Action restored");};
+  $("resetBtn").onclick=()=>{if(!confirm("Reset this innings and clear all scoring?"))return;state=fresh();undoStack=[];redoStack=[];render();toast("Innings reset");};
+  $("saveSettings").onclick=()=>{const limit=Math.max(1,Math.min(100,Number($("oversLimit").value)||20));const target=Number($("targetInput").value);snapshot();state.oversLimit=limit;state.target=target>0?target:null;state.team=$("teamName").value.trim();render();toast("Settings saved");};
+  render();
+})();
+</script>
+</body>
+</html>
